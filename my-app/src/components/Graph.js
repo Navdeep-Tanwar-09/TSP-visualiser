@@ -8,7 +8,7 @@ import "../utils/Graph.css";
 import Tooltip from '@mui/material/Tooltip';
 import { generateNodeCoordinates, renderCustomNode } from "../utils/GraphUtil";
 import { GiPerspectiveDiceSixFacesRandom } from "react-icons/gi";
-import { FaSave, FaDownload, FaSquare ,FaPlay, FaPause, FaStepForward, FaStepBackward, FaFastForward , FaPlus, FaMinus, FaEraser, FaSync, FaEye, FaRandom , FaRuler , FaRegHandPointLeft, FaFastBackward} from 'react-icons/fa';
+import { FaSquare ,FaPlay, FaPause, FaStepForward, FaStepBackward, FaFastForward , FaPlus, FaMinus, FaEraser, FaSync, FaEye, FaRandom , FaRuler , FaRegHandPointLeft, FaFastBackward} from 'react-icons/fa';
 import { IoIosCheckmarkCircle } from "react-icons/io";
 import { BiSolidError } from "react-icons/bi";
 import { FaPersonHiking } from "react-icons/fa6";
@@ -29,7 +29,7 @@ import presetGraphs from '../utils/preset_graphs.json';
 function Graph ({numNodes, setNumNodes, adjacencyMatrix, setAdjacencyMatrix, bestTour, setBestTour, bestWeight, setBestWeight , stepNum, setStepNum , steps, setSteps , altSteps, setAltSteps , presentTour, setPresentTour , consideredStep, setConsideredSteps, showAdjacencyMatrix, setShowAdjacencyMatrix , christofidesAlgorithim, setChristofidesAlgorithim, setChristofidesStepNum, christofidesStepNum , interactiveMode, setInteractiveMode}) {
 
     // States to handel graph visualisation
-    const [algo, setAlgo] = useState("Select Algorithm");
+  const [algo, setAlgo] = useState("Dynamic Programming TSP");
     const [stop, setStop] = useState(true);
     const [clickedNode, setClickedNode] = useState(null);
     const [clickedEdge, setClickedEdge] = useState(null);
@@ -168,37 +168,7 @@ function Graph ({numNodes, setNumNodes, adjacencyMatrix, setAdjacencyMatrix, bes
       setInteractiveMode(false);
     };
 
-    const saveGraph = () => {
-      const graph = {
-        numNodes,
-        adjacencyMatrix
-      };
-      const json = JSON.stringify(graph);
-      const blob = new Blob([json], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "graph.json";
-      a.click();
-    };
-  
-    const loadGraph = () => {
-      const input = document.createElement("input");
-      input.type = "file";
-      input.onchange = (e) => {
-        const file = e.target.files[0];
-        const reader = new FileReader();
-        reader.readAsText(file, "UTF-8");
-        reader.onload = (readerEvent) => {
-          resetBestTour();
-          const content = readerEvent.target.result;
-          const graph = JSON.parse(content);
-          setNumNodes(graph.numNodes);
-          setAdjacencyMatrix(graph.adjacencyMatrix);
-        };
-      };
-      input.click();
-    };
+    // Save/load removed: project no longer supports exporting/importing graphs
 
     // imports preset graphs from preset_graphs.json
     const randomPresetGraph = () => {
@@ -598,8 +568,9 @@ function Graph ({numNodes, setNumNodes, adjacencyMatrix, setAdjacencyMatrix, bes
       }
     }, [interactiveMode, stepNum, beginInteractiveMode]);
 
+    // Always keep the selected algorithm as Dynamic Programming TSP
     useEffect(() => {
-      setAlgo("Select Algorithm");
+      setAlgo("Dynamic Programming TSP");
     }, [adjacencyMatrix, numNodes]);
 
 
@@ -672,30 +643,18 @@ function Graph ({numNodes, setNumNodes, adjacencyMatrix, setAdjacencyMatrix, bes
           <div>
             <h2 className="text-white fw-bold d-flex align-items-center justify-content-between">
               <FaPersonHiking className="me-2" />
-              <span>TSP Algorithm Visualiser</span>
+              <span>Drone Path Finder</span>
             </h2>
           </div>
 
-          {/* Dropdown to select the algorithm */}
+          {/* Run button for the default (only) algorithm */}
           <div>
-            <div className="btn-group">
-              <a className="btn btn-light dropdown-toggle" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
-                <span className="fw-bold">Select Algorithim</span>
-              </a>
-              <ul className="dropdown-menu">
-                
-                <li><button type="button" onClick={generateTSPHandler(BruteForceTSP)} className={numNodes < 3 ||  numNodes > 9 ? "dropdown-item disabled" : "dropdown-item"}>Dynamic Programming TSP</button></li>
-              </ul>
-            </div>
-  
-            {/* Save and load buttons with icons */}
-            <button className="btn btn-light mx-4" onClick={saveGraph}>
-              <FaSave className="me-1" />
-              <span className="fw-bold">Save</span>
-            </button>
-            <button className="btn btn-light" onClick={loadGraph} >
-              <FaDownload className="me-1" />
-              <span className="fw-bold">Load</span>
+            <button
+              type="button"
+              className={numNodes < 3 ||  numNodes > 9 ? "btn btn-light disabled" : "btn btn-light"}
+              onClick={generateTSPHandler(BruteForceTSP)}
+            >
+              <span className="fw-bold">Run Dynamic Programming TSP</span>
             </button>
           </div>
         </div>
